@@ -25,9 +25,72 @@ Choice:
 You can quickly play with the options to find a crash, but nothing happens.
 
 # Step 2 : load the binary in IDA
-IDA shows a shitload of functions. Start from "main", use hexrays to know the pizzaria's workflow. Or get through ASM blocks to get an idea.
-(maybe explain this work later)
+IDA shows a shitload of functions. Go through ASM blocks to get an idea. Or Start from "main" using hexrays to know the pizzaria's workflow.<br>
+Working so brings you to the pineapple ingredient and when it is checked, it took me some time. (you can get the idea by another way : step 2a explained later) 
 
+Two functions seems important:
+The __order__ function (memory offset `0x269A`)<br>
+The __cook__ function (memory offset `0x28fe`)
+
+The __cook__ function looks like the following:
+```C
+int cook(char *user) {
+   ...
+   mario_upset = 0;
+
+   for (i=0; i < pizza_count; ++i){
+      ...
+      criminal_pizza_count = 0;
+      for (runner = get_first_ingredient(ingredients); ; shift_ingredients(&runner) {
+        ...
+        if ( strstr(ingredient, &pineapple) ) {
+          criminal_pizza_count += 1;
+        }
+        ...
+      }
+   }
+```
+
+The __order__ function looks like the following
+```C
+int order(char *user) {
+  char buff;
+  ...
+  printf(">> how many pizzas? ");
+  ...
+  printf(">> how many ingredients ?");
+  count_ingredients = getuserinput();
+  ...
+  i=1;
+  while (i <= count_ingredients){
+    printf("Tell me the ingridient #%d: ", i);
+    read_stdin(&buff, 20);
+    ...
+    if ( strstr(&buff, &pineapple) ) {
+      *(user + 65) = 1 // user gets a BAN flag
+      puts("You serious? PINEAPPLE? Tu sei un pazzo, get out. https://youtu.be/J6dFEtb06nw?t=27");
+      ...
+    }
+    ...
+    ++i;
+  }
+}
+```
+In the strstr call, pineapple value is at 0x74A5 :
+```
+.rodata:0x74A5 0xf0 0x9f 0x8d 0x8d
+```
+This value stands for 🍍. But if you set your pizza with 🍍, you get kicked:
+```
+>> how many ingredients? 1
+Tell me ingridient #1: 🍍
+You serious? PINEAPPLE? Tu sei un pazzo, get out. https://youtu.be/J6dFEtb06nw?t=27
+OUT!
+------------------- MAIN MENU -------------------
+(N)ew customer
+(L)ogin as customer
+(E)xit
+```
 
 
 
