@@ -118,7 +118,7 @@ Tell me ingridient #1:
 what is this? not capisco. I only speak utf8
 Tell me ingridient #1: 
 ```
-So mario dislikes ou `\xf0\x9f` since it is not an UTF-8 string. You can magically make it look like an UTF-8 string if you add `\xe0` before. Let's be honest, I didn't see that coming.
+So mario dislikes your `\xf0\x9f` since it is not an UTF-8 string. You can magically make it look like an UTF-8 string if you add `\xe0` before. Let's be honest, I didn't see that coming.
 
 ```
 [d] pizza :['\xe0\xf0\x9f', '\x8d\x8d']
@@ -134,17 +134,20 @@ HOW IS IT POSSIBLE??? 🍍 here?? How could this order get here? this pizza is c
 ```
 From here, mario will :
 * print your declaration
-* ask you for an new explanation
-* print this explanation to other users
 ```
-And this is the only thing you could say about your order: A
+And this is the only thing you could say about your order: my_declarationnnnn
 are you serious?
-[...]
+```
+* ask you for an new explanation
+```
 (P)lease, Mario, hear me out. Let me explain
 P
-last chance, explain yourself: $ AAA
+last chance, explain yourself: $ My_new_declarationnnnn
 too bad, no explanation is reasonable. BAM BAM BAM!
 OUT!
+```
+* print this explanation to other users
+```
 ------------------- MAIN MENU -------------------
 (N)ew customer
 (L)ogin as customer
@@ -152,7 +155,7 @@ OUT!
 (E)xit
 Choice: $ W
 your friend n4me0 ordered a pizza with 🍍 and I should stay calm?
-'That must be a mistake', you may say. But I asked, and this is what he had to say: AAA
+'That must be a mistake', you may say. But I asked, and this is what he had to say: My_new_declarationnnnn
 niente scuse
 ```
 It is not clear at first, but when you spent few hours on the binary, you guess that it is bit suspicious that Mario asks for new user inputs and print them out so easily. Let's keep this in mind and fall back to the __cook__ function.
@@ -207,6 +210,12 @@ but you have to add a good pizza to meet this additional test :
 if (*(rbp + 0x9f) >> 4) & 0xF0) // if pizza count is equal to good recipe count
 ```
 
+And guess what ... the program reads your new explanation and where does it store the content ?
+```
+*(user_object + 32)
+```
+
+The string is going to be copied to a dangling pointer that has just been freed.<br>
 
 # Step 2a : Get other hints
 Dump the strings to get an idea of what is printed:
